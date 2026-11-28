@@ -1,4 +1,4 @@
-import { botdStrategies, getBotdReferenceOdd, matchesBotdStrategy } from "@black-diamond/core/strategies";
+import { botdStrategies, getBettableMinimumOdds, getBotdReferenceOdd, matchesBotdStrategy } from "@black-diamond/core/strategies";
 import { getUkDateKey } from "@black-diamond/core/time";
 import type { BotdDayFixture } from "@black-diamond/core/botdDay";
 import { upsertBotdDays } from "@black-diamond/database/botdDays";
@@ -82,17 +82,17 @@ export async function syncBotdFixtures(now = new Date()): Promise<void> {
                 : "emerging";
         return [{ strategy, tier, totals }];
       });
-      if (matchingStrategies.length === 0) continue;
+      const matches = matchingStrategies.flatMap(({ strategy, tier, totals }) => {
+        const referenceOdd = getBotdReferenceOdd(oddsByFixtureId.get(fixture.fixture.id)?.odds ?? [], strategy.market);
+        if (referenceOdd === null || referenceOdd < getBettableMinimumOdds(strategy.market)) return [];
+        return [{ strategyId: strategy.id, referenceOdd, tier, leaguePerformance: totals }];
+      });
+      if (matches.length === 0) continue;
       const fixtureDate = getUkDateKey(new Date(fixture.fixture.timestamp * 1000));
       matchesByDate.get(fixtureDate)?.push({
         fixtureId: fixture.fixture.id,
         leagueId: fixture.league.id,
-        matches: matchingStrategies.map(({ strategy, tier, totals }) => ({
-          strategyId: strategy.id,
-          referenceOdd: getBotdReferenceOdd(oddsByFixtureId.get(fixture.fixture.id)?.odds ?? [], strategy.market),
-          tier,
-          leaguePerformance: totals,
-        })),
+        matches,
         hasLeagueTable: leaguesById.get(fixture.league.id)?.league.type !== "Cup",
       });
     }

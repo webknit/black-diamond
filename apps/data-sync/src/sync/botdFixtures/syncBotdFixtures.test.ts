@@ -83,4 +83,34 @@ describe("syncBotdFixtures", () => {
       updatedAt: now.toISOString(),
     }]);
   });
+
+  it("does not store a strategy match below its market's minimum bettable odds", async () => {
+    const now = new Date("2026-10-21T12:00:00.000Z");
+    const included = fixture(1, now.getTime() / 1000 + 60 * 60);
+    mocks.getUpcomingFixtures.mockResolvedValue([included]);
+    mocks.getFixturesBetweenDates.mockResolvedValue([]);
+    mocks.getStrategyPerformanceSeasonTotals.mockResolvedValue([{
+      strategyId: "score1.3-eitherTeam-last5",
+      leaguePerformances: [{ leagueId: 39, bettablePerformance: { bets: 30, wins: 20, losses: 10, profit: 5 } }],
+    }]);
+    mocks.getFixtureStatsSnapshots.mockResolvedValue([{
+      fixtureId: 1,
+      home: { last5: { played: 5 }, last5Venue: { played: 5, goalsFor: 8, goalsAgainst: 4 } },
+      away: { last5: { played: 5 }, last5Venue: { played: 5, goalsFor: 7, goalsAgainst: 5 } },
+    }]);
+    mocks.getFixtureOddsForFixtures.mockResolvedValue([{
+      fixtureId: 1,
+      odds: [{ name: "Goals Over/Under", values: [{ value: "Over 2.5", odd: "1.60" }] }],
+    }]);
+    mocks.getLeaguesByIds.mockResolvedValue([]);
+    mocks.getLeagueStats.mockResolvedValue([]);
+
+    await syncBotdFixtures(now);
+
+    expect(mocks.upsertBotdDays).toHaveBeenCalledWith([{
+      fixtureDate: "2026-10-21",
+      fixtures: [],
+      updatedAt: now.toISOString(),
+    }]);
+  });
 });
