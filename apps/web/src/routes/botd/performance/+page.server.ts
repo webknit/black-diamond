@@ -74,10 +74,16 @@ export async function load() {
 	const performance = categories.map((category) => {
 		const selections = selectionsByCategory.get(category.id) ?? [];
 		const marketPerformance = new Map<string, { market: string; selectionCount: number; settledCount: number; wins: number; profitLoss: number; totalOdds: number }>();
+		const leaguePerformance = new Map<string, { league: string; selectionCount: number; settledCount: number; wins: number; profitLoss: number }>();
 		for (const selection of selections) {
 			const current = marketPerformance.get(selection.marketLabel) ?? { market: selection.marketLabel, selectionCount: 0, settledCount: 0, wins: 0, profitLoss: 0, totalOdds: 0 };
 			current.selectionCount++;
 			marketPerformance.set(selection.marketLabel, current);
+			const fixture = fixturesById.get(selection.fixtureId);
+			if (!fixture) continue;
+			const league = leaguePerformance.get(fixture.league.name) ?? { league: fixture.league.name, selectionCount: 0, settledCount: 0, wins: 0, profitLoss: 0 };
+			league.selectionCount++;
+			leaguePerformance.set(fixture.league.name, league);
 		}
 		const settled = selections.flatMap((selection) => {
 			const fixture = fixturesById.get(selection.fixtureId);
@@ -89,6 +95,10 @@ export async function load() {
 			current.wins += Number(won);
 			current.profitLoss += won ? odd - 1 : -1;
 			current.totalOdds += odd;
+			const league = leaguePerformance.get(fixture.league.name)!;
+			league.settledCount++;
+			league.wins += Number(won);
+			league.profitLoss += won ? odd - 1 : -1;
 			return [{ date: selection.date, odd, won }];
 		});
 		const wins = settled.filter((selection) => selection.won).length;
@@ -113,7 +123,17 @@ export async function load() {
 					roi: market.settledCount ? (market.profitLoss / market.settledCount) * 100 : null,
 					averageOdds: market.settledCount ? market.totalOdds / market.settledCount : null
 				}))
-				.sort((left, right) => left.market.localeCompare(right.market))
+				.sort((left, right) => left.market.localeCompare(right.market)),
+			leaguePerformance: [...leaguePerformance.values()]
+				.map((league) => ({
+					...league,
+					losses: league.settledCount - league.wins,
+					pendingCount: league.selectionCount - league.settledCount,
+					totalStaked: league.selectionCount,
+					profitLoss: Number(league.profitLoss.toFixed(2)),
+					roi: league.settledCount ? (league.profitLoss / league.settledCount) * 100 : null
+				}))
+				.sort((left, right) => left.profitLoss - right.profitLoss || right.settledCount - left.settledCount)
 		};
 	});
 	const performanceSeries = performance.map((category) => {

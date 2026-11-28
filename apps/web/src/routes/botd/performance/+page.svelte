@@ -47,18 +47,39 @@
 				<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 					<div class="border-b border-slate-200 px-4 py-3"><h3 class="text-sm font-semibold text-slate-950">{category.label}</h3></div>
 					<div class="overflow-x-auto">
-						<table class="w-full min-w-[720px] text-left text-xs">
-							<thead class="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">Bet type</th><th class="px-4 py-3 text-right">Settled</th><th class="px-4 py-3 text-right">Record</th><th class="px-4 py-3 text-right">Win rate</th><th class="px-4 py-3 text-right">Average odds</th><th class="px-4 py-3 text-right">P / L</th><th class="px-4 py-3 text-right">ROI</th><th class="px-4 py-3 text-right">Awaiting</th></tr></thead>
+						<table class="w-full min-w-[560px] text-left text-xs">
+							<thead class="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">Bet type</th><th class="px-4 py-3 text-right">Record (W/L)</th><th class="px-4 py-3 text-right">Win rate</th><th class="px-4 py-3 text-right">Average odds</th><th class="px-4 py-3 text-right">P / L</th><th class="px-4 py-3 text-right">ROI</th></tr></thead>
 							<tbody class="divide-y divide-slate-100">
 								{#each category.marketPerformance as market (market.market)}
-									<tr class="text-slate-700"><th scope="row" class="px-4 py-3 font-medium text-slate-950">{market.market}</th><td class="px-4 py-3 text-right tabular-nums">{market.settledCount} <span class="text-slate-400">/ {market.selectionCount}</span></td><td class="px-4 py-3 text-right tabular-nums">{market.wins}W · {market.losses}L</td><td class="px-4 py-3 text-right tabular-nums">{percent(market.settledCount ? (market.wins / market.settledCount) * 100 : null)}</td><td class="px-4 py-3 text-right tabular-nums">{market.averageOdds === null ? '—' : market.averageOdds.toFixed(2)}</td><td class="px-4 py-3 text-right font-semibold tabular-nums" class:text-emerald-700={market.profitLoss > 0} class:text-rose-700={market.profitLoss < 0}>{signedCurrency(market.profitLoss)}</td><td class="px-4 py-3 text-right tabular-nums">{percent(market.roi)}</td><td class="px-4 py-3 text-right tabular-nums">{market.pendingCount}</td></tr>
+									<tr class="text-slate-700"><th scope="row" class="px-4 py-3 font-medium text-slate-950">{market.market}</th><td class="px-4 py-3 text-right tabular-nums">{market.wins}/{market.losses}</td><td class="px-4 py-3 text-right tabular-nums">{percent(market.settledCount ? (market.wins / market.settledCount) * 100 : null)}</td><td class="px-4 py-3 text-right tabular-nums">{market.averageOdds === null ? '—' : market.averageOdds.toFixed(2)}</td><td class="px-4 py-3 text-right font-semibold tabular-nums" class:text-emerald-700={market.profitLoss > 0} class:text-rose-700={market.profitLoss < 0}>{signedCurrency(market.profitLoss)}</td><td class="px-4 py-3 text-right tabular-nums">{percent(market.roi)}</td></tr>
 								{:else}
-									<tr><td colspan="8" class="px-4 py-8 text-center text-sm text-slate-500">No BOTD recommendations in this period.</td></tr>
+									<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">No BOTD recommendations in this period.</td></tr>
 								{/each}
 							</tbody>
 						</table>
 					</div>
 				</section>
+			{/each}
+		</section>
+
+		<section class="mt-6 space-y-3" aria-label="BOTD performance by league">
+			<div><h2 class="text-lg font-semibold tracking-tight text-slate-950">Performance by league</h2><p class="mt-1 text-sm text-slate-600">Leagues are ordered from lowest to highest profit and loss within each recommendation set.</p></div>
+			{#each data.performance as category (category.id)}
+				<details class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" open={category.id === 'top' || category.id === 'strong'}>
+					<summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-slate-50">{category.label}<span class="ml-2 text-xs font-normal text-slate-500">{category.leaguePerformance.length} league{category.leaguePerformance.length === 1 ? '' : 's'}</span></summary>
+					<div class="overflow-x-auto border-t border-slate-200">
+						<table class="w-full min-w-[640px] text-left text-xs">
+							<thead class="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">League</th><th class="px-4 py-3 text-right">Record (W/L)</th><th class="px-4 py-3 text-right">Win rate</th><th class="px-4 py-3 text-right">Staked</th><th class="px-4 py-3 text-right">P / L</th><th class="px-4 py-3 text-right">ROI</th></tr></thead>
+							<tbody class="divide-y divide-slate-100">
+								{#each category.leaguePerformance as league (league.league)}
+									<tr class="text-slate-700"><th scope="row" class="px-4 py-3 font-medium text-slate-950">{league.league}</th><td class="px-4 py-3 text-right tabular-nums">{league.wins}/{league.losses}</td><td class="px-4 py-3 text-right tabular-nums">{percent(league.settledCount ? (league.wins / league.settledCount) * 100 : null)}</td><td class="px-4 py-3 text-right tabular-nums">{currency(league.totalStaked)}</td><td class="px-4 py-3 text-right font-semibold tabular-nums" class:text-emerald-700={league.profitLoss > 0} class:text-rose-700={league.profitLoss < 0}>{signedCurrency(league.profitLoss)}</td><td class="px-4 py-3 text-right tabular-nums">{percent(league.roi)}</td></tr>
+								{:else}
+									<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">No BOTD recommendations in this period.</td></tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				</details>
 			{/each}
 		</section>
 
