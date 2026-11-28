@@ -4,6 +4,8 @@ import { bttnsStrategyVariations, matchesBttnsStrategyVariation } from './bttnsS
 import { bttsStrategyVariations, matchesBttsStrategyVariation } from './bttsStrategies.js';
 import { leagueRateStrategyVariations, matchesLeagueRateStrategyVariation, type LeagueRateContext } from './leagueRateStrategies.js';
 import { matchesOver1_5StrategyVariation, over1_5StrategyVariations } from './over1_5Strategies.js';
+import { matchesOverVenueFormStrategy, overVenueFormStrategies } from './overVenueFormStrategies.js';
+import { matchesUnderVenueFormStrategy, underVenueFormStrategies } from './underVenueFormStrategies.js';
 import { matchesOver2_5RateStrategyVariation, over2_5RateStrategyVariations } from './over2_5RateStrategies.js';
 import { matchesOver3_5StrategyVariation, over3_5StrategyVariations } from './over3_5Strategies.js';
 import { matchesUnder2_5StrategyVariation, under2_5StrategyVariations } from './under2_5Strategies.js';
@@ -67,6 +69,8 @@ export const botdStrategies: BotdStrategy[] = [
 	...under1_5StrategyVariations.map((strategy) => asBotdStrategy(strategy, 'under1_5')),
 	...over0_5StrategyVariations.map((strategy) => asBotdStrategy(strategy, 'over0_5')),
 	...over1_5StrategyVariations.map((strategy) => asBotdStrategy(strategy, 'over1_5')),
+	...overVenueFormStrategies.map((strategy) => asBotdStrategy(strategy, strategy.market)),
+	...underVenueFormStrategies.map((strategy) => asBotdStrategy(strategy, strategy.market)),
 	...bttsStrategyVariations
 		.filter((strategy) => strategy.sample === 'last5')
 		.map((strategy) => asBotdStrategy(strategy, 'btts')),
@@ -97,6 +101,10 @@ export function matchesBotdStrategy(snapshot: FixtureStatsSnapshot, league: Leag
 	if (over0_5) return matchesOver0_5StrategyVariation(snapshot, over0_5);
 	const over1_5 = over1_5StrategyVariations.find((variation) => variation.id === strategy.id);
 	if (over1_5) return matchesOver1_5StrategyVariation(snapshot, over1_5);
+	const overVenueForm = overVenueFormStrategies.find((variation) => variation.id === strategy.id);
+	if (overVenueForm) return matchesOverVenueFormStrategy(snapshot, overVenueForm);
+	const underVenueForm = underVenueFormStrategies.find((variation) => variation.id === strategy.id);
+	if (underVenueForm) return matchesUnderVenueFormStrategy(snapshot, underVenueForm);
 	const btts = bttsStrategyVariations.find((variation) => variation.id === strategy.id);
 	if (btts) return matchesBttsStrategyVariation(snapshot, btts);
 	const bttns = bttnsStrategyVariations.find((variation) => variation.id === strategy.id);

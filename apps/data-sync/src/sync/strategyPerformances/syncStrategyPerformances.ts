@@ -39,6 +39,10 @@ import {
   over0_5StrategyVariations,
   matchesOver0_5StrategyVariation,
   over1_5StrategyVariations,
+	 overVenueFormStrategies,
+	 matchesOverVenueFormStrategy,
+	 underVenueFormStrategies,
+	 matchesUnderVenueFormStrategy,
   strategyOddsRanges,
   teamFilterVariations,
 } from "@black-diamond/core/strategies";
@@ -62,6 +66,8 @@ const strategyIds = [
   ...under1_5StrategyVariations.map((strategy) => strategy.id),
   ...over0_5StrategyVariations.map((strategy) => strategy.id),
   ...over1_5StrategyVariations.map((strategy) => strategy.id),
+	...overVenueFormStrategies.map((strategy) => strategy.id),
+	...underVenueFormStrategies.map((strategy) => strategy.id),
   ...bttsStrategyVariations.map((strategy) => strategy.id),
   ...bttnsStrategyVariations.map((strategy) => strategy.id),
   ...leagueRateStrategyVariations.map((strategy) => strategy.id),
@@ -100,6 +106,8 @@ const strategyMarkets = new Map<
   ...over1_5StrategyVariations.map(
     (strategy) => [strategy.id, "over1_5"] as const,
   ),
+	...overVenueFormStrategies.map((strategy) => [strategy.id, strategy.market] as const),
+	...underVenueFormStrategies.map((strategy) => [strategy.id, strategy.market] as const),
   ...bttsStrategyVariations.map((strategy) => [strategy.id, "btts"] as const),
   ...bttnsStrategyVariations.map((strategy) => [strategy.id, "bttns"] as const),
   ...leagueRateStrategyVariations.map(
@@ -413,6 +421,16 @@ async function createStrategyPerformances(
         over3_5ReferenceOdd,
       );
     }
+    const overVenueOutcomes = {
+      over0_5: { won: fixture.goals.home !== null && fixture.goals.away !== null && fixture.goals.home + fixture.goals.away > 0, odd: getOver0_5ReferenceOdd(storedOdds.odds) },
+      over1_5: { won: fixture.goals.home !== null && fixture.goals.away !== null && fixture.goals.home + fixture.goals.away > 1, odd: getOver1_5ReferenceOdd(storedOdds.odds) },
+      over2_5: { won: over2_5Won, odd: over2_5ReferenceOdd },
+      over3_5: { won: over3_5Won, odd: over3_5ReferenceOdd }
+    };
+    for (const variation of overVenueFormStrategies) {
+      const outcome = overVenueOutcomes[variation.market];
+      record(variation.id, matchesOverVenueFormStrategy(snapshot, variation), outcome.won, outcome.odd);
+    }
 
     const under2_5Won =
       fixture.goals.home !== null &&
@@ -454,6 +472,15 @@ async function createStrategyPerformances(
         under1_5Won,
         under1_5ReferenceOdd,
       );
+    }
+    const underVenueOutcomes = {
+      under1_5: { won: under1_5Won, odd: under1_5ReferenceOdd },
+      under2_5: { won: under2_5Won, odd: under2_5ReferenceOdd },
+      under3_5: { won: under3_5Won, odd: under3_5ReferenceOdd }
+    };
+    for (const variation of underVenueFormStrategies) {
+      const outcome = underVenueOutcomes[variation.market];
+      record(variation.id, matchesUnderVenueFormStrategy(snapshot, variation), outcome.won, outcome.odd);
     }
 
     const over0_5Won =

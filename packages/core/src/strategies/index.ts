@@ -32,6 +32,8 @@ export {
   matchesOver2_5RateStrategyVariation,
   type Over2_5RateStrategyVariation,
 } from "./over2_5RateStrategies.js";
+export { overVenueFormStrategies, matchesOverVenueFormStrategy, type OverVenueFormStrategy } from './overVenueFormStrategies.js';
+export { underVenueFormStrategies, matchesUnderVenueFormStrategy, type UnderVenueFormStrategy } from './underVenueFormStrategies.js';
 export {
   under2_5StrategyVariations,
   matchesUnder2_5StrategyVariation,
