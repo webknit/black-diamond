@@ -62,6 +62,6 @@
 			{/each}
 		</section>
 
-		<p class="mt-4 text-xs leading-5 text-slate-500">Total staked assumes £1 per recommendation, including selections awaiting a result. Emerging, Low confidence, Eligible, Strong, and High confidence are separate confidence bands. A rescheduled fixture is counted once, using its latest stored BOTD slate.</p>
+		<p class="mt-4 text-xs leading-5 text-slate-500">Total staked assumes £1 per recommendation, including selections awaiting a result. Emerging, Low confidence, Eligible, Strong, and High confidence are separate confidence bands and include every matching strategy-market candidate. Top Picks remains the curated one-pick-per-fixture set. A rescheduled fixture is counted once per strategy, using its latest stored BOTD slate.</p>
 	</div>
 </main>

@@ -5,6 +5,7 @@
 	import type { BetSlipSelection } from '#lib/components/BetSlip.svelte';
 	import FixtureDatePicker from '#lib/components/FixtureDatePicker.svelte';
 	import FixtureGrid from '#lib/components/FixtureGrid.svelte';
+	import FixtureStatusFilter from '#lib/components/FixtureStatusFilter.svelte';
 	import type { FixtureCardData, FixtureOddSelection } from '#lib/types/fixtureCard.js';
 	import type { PageProps } from './$types';
 
@@ -34,16 +35,21 @@
 		void updateQuery({ evidence: input.value });
 	}
 
+	function changeShowFinished(showFinished: boolean) {
+		void updateQuery({ showFinished });
+	}
+
 	function signedCurrency(value: number) {
 		return `${value >= 0 ? '+' : '-'}£${Math.abs(value).toFixed(2)}`;
 	}
 
-	async function updateQuery(values: { date?: string; market?: string | null; evidence?: string }) {
+	async function updateQuery(values: { date?: string; market?: string | null; evidence?: string; showFinished?: boolean }) {
 		const url = new URL(page.url.href);
 		if (values.date) url.searchParams.set('date', values.date);
 		if (values.market === null) url.searchParams.delete('market');
 		if (typeof values.market === 'string') url.searchParams.set('market', values.market);
 		if (values.evidence) url.searchParams.set('evidence', values.evidence);
+		if (typeof values.showFinished === 'boolean') url.searchParams.set('ft', values.showFinished ? '1' : '0');
 		isLoading = true;
 		try {
 			await goto(`${url.pathname}${url.search}`);
@@ -97,13 +103,13 @@
 				<p class="mt-1 text-xs text-slate-500">Evidence bands: <span class="text-slate-700">Emerging 5–19</span> · <span class="text-rose-700">Low confidence 20–29</span> · <span class="text-orange-700">Eligible 30–49</span> · <span class="text-emerald-700">Strong 50–99</span> · <span class="text-indigo-700">High confidence 100+</span> local qualifying bets.</p>
 			</div>
 			<div class="flex flex-wrap items-end gap-3">
-				<a href="/botd/performance" class="mb-0.5 text-sm font-medium text-slate-700 hover:text-slate-950 hover:underline">Performance</a>
 				<FixtureDatePicker date={data.date} onDateChange={changeDate} />
+				<FixtureStatusFilter showFinished={data.showFinished} onChange={changeShowFinished} />
 				<div>
 					<label for="botd-market" class="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Market</label>
 					<select id="botd-market" value={data.selectedMarket ?? ''} onchange={changeMarket} disabled={isLoading} class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm disabled:cursor-wait disabled:opacity-60"><option value="">All markets</option><option value="over2_5">Over 2.5</option><option value="over3_5">Over 3.5</option><option value="over1_5">Over 1.5</option><option value="over0_5">Over 0.5</option><option disabled>────────</option><option value="under3_5">Under 3.5</option><option value="under2_5">Under 2.5</option><option value="under1_5">Under 1.5</option><option disabled>────────</option><option value="btts">BTTS</option><option value="bttns">BTNTS</option></select>
 				</div>
-				<div><label for="botd-evidence" class="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Evidence</label><select id="botd-evidence" value={data.selectedEvidence} onchange={changeEvidence} disabled={isLoading} class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm disabled:cursor-wait disabled:opacity-60"><option value="top">Top picks</option><option value="eligible">Eligible+</option><option value="strong">Strong+</option><option value="all">All recommendations</option></select></div>
+				<div><label for="botd-evidence" class="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Evidence</label><select id="botd-evidence" value={data.selectedEvidence} onchange={changeEvidence} disabled={isLoading} class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm disabled:cursor-wait disabled:opacity-60"><option value="top">Top picks</option><option value="highConfidence">High confidence+</option><option value="strong">Strong+</option><option value="eligible">Eligible+</option><option value="lowConfidence">Low confidence+</option><option value="emerging">Emerging+</option><option value="all">All recommendations</option></select></div>
 			</div>
 		</header>
 		<section class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm" aria-label="Hypothetical Bet of the Day performance">

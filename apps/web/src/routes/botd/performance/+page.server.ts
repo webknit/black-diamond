@@ -7,8 +7,8 @@ const completedStatuses = new Set(['FT', 'AET', 'PEN']);
 const categories = [
 	{ id: 'top', label: 'Top Picks', description: 'Team-evidence recommendations, diversified to at most two per league.' },
 	{ id: 'highConfidence', label: 'High confidence', description: 'Recommendations with 100 or more qualifying historical bets.' },
-	{ id: 'strong', label: 'Strong', description: 'Recommendations in the Strong confidence band only.' },
-	{ id: 'eligible', label: 'Eligible', description: 'Recommendations in the Eligible confidence band only.' },
+	{ id: 'strong', label: 'Strong', description: 'Recommendations with 50–99 qualifying historical bets.' },
+	{ id: 'eligible', label: 'Eligible', description: 'Recommendations with 30–49 qualifying historical bets.' },
 	{ id: 'lowConfidence', label: 'Low confidence', description: 'Recommendations with 20–29 qualifying historical bets.' },
 	{ id: 'emerging', label: 'Emerging', description: 'Recommendations with 5–19 qualifying historical bets.' }
 ] as const;
@@ -30,13 +30,9 @@ function getStrategyTitle(title: string, marketLabel: string) {
 }
 
 function selectRecommendations(candidates: BotdCandidate[], category: Category['id']) {
-	const selectedCandidates = category === 'top'
-		? candidates.filter((candidate) => getTierScore(candidate.tier) >= 3)
-		: candidates.filter((candidate) => candidate.tier === category);
-	const recommendations = chooseFixtureCandidates(selectedCandidates);
-	return category === 'top'
-		? diversifyTopCandidates(recommendations.filter((candidate) => candidate.evidenceScope !== 'leagueOnly')).slice(0, 10)
-		: recommendations;
+	if (category !== 'top') return candidates.filter((candidate) => candidate.tier === category);
+	const recommendations = chooseFixtureCandidates(candidates.filter((candidate) => getTierScore(candidate.tier) >= 3));
+	return diversifyTopCandidates(recommendations.filter((candidate) => candidate.evidenceScope !== 'leagueOnly')).slice(0, 10);
 }
 
 function getCandidates(day: Awaited<ReturnType<typeof getBotdDays>>[number]) {
@@ -60,14 +56,16 @@ export async function load() {
 	const selectionsByCategory = new Map<Category['id'], Selection[]>();
 
 	for (const category of categories) {
-		const selectionsByFixtureId = new Map<number, Selection>();
+		const selectionsByKey = new Map<string, Selection>();
 		for (const day of botdDays) {
 			for (const selection of selectRecommendations(getCandidates(day), category.id)) {
-				// Cached BotD days can retain a rescheduled fixture. The latest slate wins.
-				selectionsByFixtureId.set(selection.fixtureId, { ...selection, date: day.fixtureDate });
+				// Cached BotD days can retain a rescheduled fixture. The latest slate wins,
+				// while confidence-band analysis retains distinct strategy markets per fixture.
+				const key = category.id === 'top' ? String(selection.fixtureId) : `${selection.fixtureId}:${selection.strategyId}`;
+				selectionsByKey.set(key, { ...selection, date: day.fixtureDate });
 			}
 		}
-		selectionsByCategory.set(category.id, [...selectionsByFixtureId.values()]);
+		selectionsByCategory.set(category.id, [...selectionsByKey.values()]);
 	}
 
 	const fixtureIds = [...new Set([...selectionsByCategory.values()].flatMap((selections) => selections.map((selection) => selection.fixtureId)))];

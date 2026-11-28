@@ -38,7 +38,8 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 	const botdDayStartedAt = performance.now();
 	const botdDay = await getBotdDay(date);
 	const selectedMarket = markets.includes(url.searchParams.get('market') as BotdMarket) ? url.searchParams.get('market') as BotdMarket : null;
-	const selectedEvidence = ['top', 'eligible', 'strong', 'all'].includes(url.searchParams.get('evidence') ?? '') ? url.searchParams.get('evidence')! : 'top';
+	const selectedEvidence = ['top', 'highConfidence', 'strong', 'eligible', 'lowConfidence', 'emerging', 'all'].includes(url.searchParams.get('evidence') ?? '') ? url.searchParams.get('evidence')! : 'top';
+	const showFinished = url.searchParams.get('ft') !== '0';
 	console.info('[botd] botdDays lookup', {
 		date,
 		milliseconds: Math.round(performance.now() - botdDayStartedAt),
@@ -61,7 +62,11 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 			}];
 		});
 	});
-	const minimumTier = selectedEvidence === 'strong' ? 4 : selectedEvidence === 'all' ? 1 : 3;
+	const minimumTier = selectedEvidence === 'highConfidence' ? 5
+		: selectedEvidence === 'strong' ? 4
+		: selectedEvidence === 'eligible' || selectedEvidence === 'top' ? 3
+		: selectedEvidence === 'lowConfidence' ? 2
+		: 1;
 	const filteredCandidates = candidates.filter((candidate) => getTierScore(candidate.tier) >= minimumTier);
 	const recommendations = chooseFixtureCandidates(filteredCandidates as BotdCandidate[]);
 	const topRecommendations = recommendations.filter((recommendation) => recommendation.evidenceScope !== 'leagueOnly');
@@ -75,7 +80,7 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 	fixtureUrl.searchParams.set('date', date);
 	fixtureUrl.searchParams.set('fixtureIds', fixtureIds.join(','));
 	fixtureUrl.searchParams.set('limit', '1000');
-	fixtureUrl.searchParams.set('ft', '1');
+	fixtureUrl.searchParams.set('ft', showFinished ? '1' : '0');
 	fixtureUrl.searchParams.delete('leagues');
 	const fixturePageStartedAt = performance.now();
 	const fixturePage = await loadFixtures({ url: fixtureUrl, locals });
@@ -111,6 +116,7 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 		totalFixtureCount: fixturePage.fixtures.length,
 		selectedMarket,
 		selectedEvidence,
+		showFinished,
 		markets,
 		recommendedMarket: null,
 		recommendationByFixtureId,
