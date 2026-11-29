@@ -9,7 +9,6 @@ const mocks = vi.hoisted(() => ({
   syncFixtureStatsSnapshots: vi.fn(),
   syncBotdFixtures: vi.fn(),
   syncBetResults: vi.fn(),
-  syncStrategyPerformances: vi.fn(),
   leagues: vi.fn(),
   standings: vi.fn(),
   teams: vi.fn(),
@@ -38,9 +37,6 @@ vi.mock("../sync/botdFixtures/syncBotdFixtures", () => ({ syncBotdFixtures: mock
 vi.mock("../sync/bets/syncBetResults", () => ({
   syncBetResults: mocks.syncBetResults,
 }));
-vi.mock("../sync/strategyPerformances/syncStrategyPerformances", () => ({
-  syncStrategyPerformances: mocks.syncStrategyPerformances,
-}));
 vi.mock("../sync/standings/syncStandings", () => ({
   syncStandings: mocks.standings,
 }));
@@ -51,7 +47,7 @@ import { runDailySync } from "./dailySync";
 describe("daily sync run", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("runs leagues, teams, recovered fixtures, bets, snapshots, odds, BotD, predictions, injuries, stats, standings, then strategy performances", async () => {
+  it("runs leagues, teams, recovered fixtures, bets, snapshots, odds, BotD, predictions, injuries, stats and standings", async () => {
     await runDailySync();
 
     expect(mocks.leagues).toHaveBeenCalledBefore(mocks.teams);
@@ -61,7 +57,6 @@ describe("daily sync run", () => {
     expect(mocks.syncFixtureStatsSnapshots).toHaveBeenCalledBefore(mocks.syncBotdFixtures);
     expect(mocks.fixtures).toHaveBeenCalledBefore(mocks.syncLeagueStats);
     expect(mocks.syncLeagueStats).toHaveBeenCalledBefore(mocks.standings);
-    expect(mocks.standings).toHaveBeenCalledBefore(mocks.syncStrategyPerformances);
     expect(mocks.syncUpcomingPredictions).toHaveBeenCalledOnce();
     expect(mocks.syncUpcomingFixtureOdds).toHaveBeenCalledOnce();
     expect(mocks.syncUpcomingFixtureInjuries).toHaveBeenCalledOnce();

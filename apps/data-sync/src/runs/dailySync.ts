@@ -7,7 +7,6 @@ import { syncUpcomingPredictions } from "../sync/predictions/syncUpcomingPredict
 import { syncFixtureStatsSnapshots } from "../sync/fixtureStatsSnapshots/syncFixtureStatsSnapshots";
 import { syncBotdFixtures } from "../sync/botdFixtures/syncBotdFixtures";
 import { syncBetResults } from "../sync/bets/syncBetResults";
-import { syncStrategyPerformances } from "../sync/strategyPerformances/syncStrategyPerformances";
 import { syncUpcomingFixtureInjuries } from "../sync/fixtureInjuries/syncUpcomingFixtureInjuries";
 import { syncUpcomingFixtureOdds } from "../sync/fixtureOdds/syncUpcomingFixtureOdds";
 import { getFixtureRecoveryDateRange } from "../sync/fixtures/syncCurrentSeasonFixtures";
@@ -27,5 +26,4 @@ export async function runDailySync(lastCompletedAt?: Date) {
   await logSyncStep("sync BotD fixtures", syncBotdFixtures);
   await logSyncStep("sync league stats", syncLeagueStats);
   await logSyncStep("sync standings", syncStandings);
-  await logSyncStep("sync strategy performances", syncStrategyPerformances);
 }
