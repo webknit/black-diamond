@@ -30,7 +30,10 @@ function getStrategyTitle(title: string, marketLabel: string) {
 }
 
 function selectRecommendations(candidates: BotdCandidate[], category: Category['id']) {
-	if (category !== 'top') return candidates.filter((candidate) => candidate.tier === category);
+	// A fixture can satisfy several highly correlated strategy variations. For a
+	// stakeable confidence-band record, retain its single best market/strategy
+	// candidate rather than treating each matching signal as a separate bet.
+	if (category !== 'top') return chooseFixtureCandidates(candidates.filter((candidate) => candidate.tier === category));
 	const recommendations = chooseFixtureCandidates(candidates.filter((candidate) => getTierScore(candidate.tier) >= 3));
 	return diversifyTopCandidates(recommendations.filter((candidate) => candidate.evidenceScope !== 'leagueOnly')).slice(0, 10);
 }
