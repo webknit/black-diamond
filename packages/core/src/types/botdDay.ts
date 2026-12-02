@@ -9,9 +9,12 @@ export type BotdDayFixture = {
   leagueId?: number;
   matches: Array<{
     strategyId: string;
+    /** Captured at decision time by the time-aware performance replay. */
+    market?: string;
     referenceOdd: number | null;
     tier: "emerging" | "lowConfidence" | "eligible" | "strong" | "highConfidence";
-    leaguePerformance: { bets: number; wins: number; losses: number; profit: number };
+    selectionDate?: string;
+    leaguePerformance: { bets: number; wins: number; losses: number; profit: number; roi?: number };
   }>;
   hasLeagueTable: boolean;
 };

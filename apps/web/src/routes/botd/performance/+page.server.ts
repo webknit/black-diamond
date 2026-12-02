@@ -82,6 +82,9 @@ export async function load({ url }: { url: URL }) {
 	const selectedPeriod: Period = requestedPeriod && requestedPeriod in periods ? requestedPeriod as Period : 'all';
 	const bounds = getPeriodBounds(selectedPeriod, getUkDateKey(new Date()));
 	const botdDays = await getBotdPerformanceDays();
+	const replayMetadata = botdDays[0]
+		? { strategyVersion: botdDays[0].strategyVersion, replayedAt: botdDays[0].replayedAt }
+		: null;
 	const filteredBotdDays = bounds
 		? botdDays.filter((day) => day.fixtureDate >= bounds.start && day.fixtureDate <= bounds.end)
 		: botdDays;
@@ -182,6 +185,7 @@ export async function load({ url }: { url: URL }) {
 
 	return {
 		availableDays: filteredBotdDays.length,
+		replayMetadata,
 		selectedPeriod,
 		selectedPeriodLabel: periods[selectedPeriod].label,
 		performance,

@@ -13,9 +13,14 @@
 <main class="min-h-screen bg-slate-100">
 	<div class="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
 		<header class="mb-4 sm:mb-6">
-			<p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Historical BOTD replay</p>
+			<p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Time-aware replay</p>
 			<div class="mt-1 flex flex-wrap items-baseline justify-between gap-3"><h1 class="text-xl font-semibold tracking-tight text-slate-950 sm:text-3xl">BOTD performance</h1><a href="/botd" class="text-sm font-medium text-slate-700 hover:text-slate-950 hover:underline">Back to BOTD</a></div>
-			<p class="mt-2 max-w-3xl text-sm text-slate-600">Compare Top Picks with every confidence band. Each card uses flat £1 stakes and settled fixtures only.</p>
+			<p class="mt-2 max-w-3xl text-sm text-slate-600">Time-aware replay: every decision uses only information available before kick-off. Compare Top Picks with every confidence band using flat £1 stakes and settled fixtures only.</p>
+			{#if data.replayMetadata}
+				<p class="mt-2 text-xs text-slate-500">Strategy version <span class="font-mono">{data.replayMetadata.strategyVersion}</span> · generated {new Date(data.replayMetadata.replayedAt).toLocaleString('en-GB')}</p>
+			{:else}
+				<p class="mt-2 text-xs text-amber-700">No time-aware replay cache has been generated yet.</p>
+			{/if}
 		</header>
 
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
