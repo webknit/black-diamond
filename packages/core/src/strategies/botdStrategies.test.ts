@@ -43,6 +43,10 @@ vi.mock("./underVenueFormStrategies.js", () => ({
   underVenueFormStrategies: [{ id: "under-venue", title: "Under venue", description: "Under venue description", market: "under2_5" }],
   matchesUnderVenueFormStrategy: vi.fn(() => true),
 }));
+vi.mock("./topPickSignalStrategies.js", () => ({
+  topPickSignalStrategies: [{ id: "top-pick-signal", title: "Top pick signal", description: "Top pick signal description", market: "under3_5" }],
+  matchesTopPickSignalStrategy: vi.fn(() => true),
+}));
 vi.mock("./bttsStrategies.js", () => ({
   bttsStrategyVariations: [
     { id: "btts", title: "BTTS", description: "BTTS description", sample: "last5" },
@@ -70,14 +74,14 @@ import {
 
 describe("BOTD strategies", () => {
   it("builds labelled strategies from every supported variation family", () => {
-    expect(botdStrategies).toHaveLength(13);
+    expect(botdStrategies).toHaveLength(14);
     expect(botdStrategies.map((strategy) => strategy.id)).toEqual([
       "team-filter", "over2-rate", "over3", "under2", "under3", "under1",
-      "over0", "over1", "over-venue", "under-venue", "btts", "bttns", "league-rate",
+      "over0", "over1", "over-venue", "under-venue", "top-pick-signal", "btts", "bttns", "league-rate",
     ]);
     expect(botdStrategies.map((strategy) => strategy.market)).toEqual([
       "over2_5", "over2_5", "over3_5", "under2_5", "under3_5", "under1_5",
-      "over0_5", "over1_5", "over2_5", "under2_5", "btts", "bttns", "under2_5",
+      "over0_5", "over1_5", "over2_5", "under2_5", "under3_5", "btts", "bttns", "under2_5",
     ]);
     expect(botdStrategies.every((strategy) => strategy.title.includes(" · "))).toBe(true);
     expect(botdStrategies.every((strategy) => strategy.description.startsWith("Bet: "))).toBe(true);

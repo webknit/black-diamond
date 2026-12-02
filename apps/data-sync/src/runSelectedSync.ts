@@ -10,6 +10,7 @@ import {
 import { runDailySync } from "./runs/dailySync";
 import { runBackfill } from "./runs/backfill";
 import { runStrategyResultsBackfill } from "./runs/backfillStrategyResults";
+import { runBotdPerformanceDaysBackfill } from "./runs/backfillBotdPerformanceDays";
 import { runFullSync } from "./runs/fullSync";
 import { runHourlySync } from "./runs/hourlySync";
 import { runLiveSync } from "./runs/liveSync";
@@ -25,6 +26,7 @@ const syncRuns = {
     label: "backfill strategy performances",
     run: runStrategyResultsBackfill,
   },
+  "botd-performance": { label: "rebuild BOTD performance replay", run: runBotdPerformanceDaysBackfill },
   botd: { label: "sync BotD fixtures", run: syncBotdFixtures },
   indexes: { label: "ensure database indexes", run: ensureDatabaseIndexes },
   daily: {

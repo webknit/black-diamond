@@ -121,6 +121,9 @@ export async function ensureDatabaseIndexes(): Promise<void> {
   await database.collection("botdDays").createIndex(
     { fixtureDate: 1 }, { name: "unique_fixture_date", unique: true },
   );
+  await database.collection("botdPerformanceDays").createIndex(
+    { fixtureDate: 1 }, { name: "performance_fixture_date", unique: true },
+  );
   await database.collection("fullSeasonFixtureSyncStates").createIndex(
     { leagueId: 1, season: 1 },
     { name: "unique_league_season", unique: true },

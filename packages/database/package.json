@@ -94,6 +94,11 @@
       "types": "./src/botdDays/index.ts",
       "default": "./src/botdDays/index.ts"
     },
+    "./botdPerformanceDays": {
+      "types": "./src/botdPerformanceDays/index.ts",
+      "import": "./src/botdPerformanceDays/index.ts",
+      "default": "./src/botdPerformanceDays/index.ts"
+    },
     "./leagues": {
       "types": "./src/leagues/index.ts",
       "default": "./src/leagues/index.ts"

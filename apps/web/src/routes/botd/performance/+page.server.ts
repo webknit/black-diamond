@@ -1,4 +1,4 @@
-import { getBotdDays } from '@black-diamond/database/botdDays';
+import { getBotdPerformanceDays } from '@black-diamond/database/botdPerformanceDays';
 import { getFixturesByIds } from '@black-diamond/database/fixtures';
 import { botdStrategies, getBettableMinimumOdds, getBotdMarketLabel, getBotdStrategyEvidenceScope, isBotdBaseStrategy, type BotdMarket } from '@black-diamond/core/strategies';
 import { getUkDateKey } from '@black-diamond/core/time';
@@ -61,7 +61,7 @@ function selectRecommendations(candidates: BotdCandidate[], category: Category['
 	return diversifyTopCandidates(recommendations.filter((candidate) => candidate.evidenceScope !== 'leagueOnly')).slice(0, 10);
 }
 
-function getCandidates(day: Awaited<ReturnType<typeof getBotdDays>>[number]) {
+function getCandidates(day: Awaited<ReturnType<typeof getBotdPerformanceDays>>[number]) {
 	return day.fixtures.flatMap((fixture) => fixture.matches.flatMap((match) => {
 		const strategy = botdStrategies.find((item) => item.id === match.strategyId);
 		if (!strategy || isBotdBaseStrategy(strategy) || match.referenceOdd === null || match.referenceOdd < getBettableMinimumOdds(strategy.market)) return [];
@@ -81,7 +81,7 @@ export async function load({ url }: { url: URL }) {
 	const requestedPeriod = url.searchParams.get('period');
 	const selectedPeriod: Period = requestedPeriod && requestedPeriod in periods ? requestedPeriod as Period : 'all';
 	const bounds = getPeriodBounds(selectedPeriod, getUkDateKey(new Date()));
-	const botdDays = await getBotdDays();
+	const botdDays = await getBotdPerformanceDays();
 	const filteredBotdDays = bounds
 		? botdDays.filter((day) => day.fixtureDate >= bounds.start && day.fixtureDate <= bounds.end)
 		: botdDays;

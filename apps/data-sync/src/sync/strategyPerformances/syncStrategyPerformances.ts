@@ -43,6 +43,8 @@ import {
 	 matchesOverVenueFormStrategy,
 	 underVenueFormStrategies,
 	 matchesUnderVenueFormStrategy,
+  topPickSignalStrategies,
+  matchesTopPickSignalStrategy,
   strategyOddsRanges,
   teamFilterVariations,
 } from "@black-diamond/core/strategies";
@@ -68,6 +70,7 @@ const strategyIds = [
   ...over1_5StrategyVariations.map((strategy) => strategy.id),
 	...overVenueFormStrategies.map((strategy) => strategy.id),
 	...underVenueFormStrategies.map((strategy) => strategy.id),
+  ...topPickSignalStrategies.map((strategy) => strategy.id),
   ...bttsStrategyVariations.map((strategy) => strategy.id),
   ...bttnsStrategyVariations.map((strategy) => strategy.id),
   ...leagueRateStrategyVariations.map((strategy) => strategy.id),
@@ -108,6 +111,7 @@ const strategyMarkets = new Map<
   ),
 	...overVenueFormStrategies.map((strategy) => [strategy.id, strategy.market] as const),
 	...underVenueFormStrategies.map((strategy) => [strategy.id, strategy.market] as const),
+	...topPickSignalStrategies.map((strategy) => [strategy.id, strategy.market] as const),
   ...bttsStrategyVariations.map((strategy) => [strategy.id, "btts"] as const),
   ...bttnsStrategyVariations.map((strategy) => [strategy.id, "bttns"] as const),
   ...leagueRateStrategyVariations.map(
@@ -581,6 +585,26 @@ async function createStrategyPerformances(
         matchesBttnsStrategyVariation(snapshot, variation),
         bttnsWon,
         bttnsReferenceOdd,
+      );
+    }
+    const outcomesByMarket = {
+      over0_5: { won: over0_5Won, odd: over0_5ReferenceOdd },
+      over1_5: { won: over1_5Won, odd: over1_5ReferenceOdd },
+      over2_5: { won: over2_5Won, odd: over2_5ReferenceOdd },
+      over3_5: { won: over3_5Won, odd: over3_5ReferenceOdd },
+      under1_5: { won: under1_5Won, odd: under1_5ReferenceOdd },
+      under2_5: { won: under2_5Won, odd: under2_5ReferenceOdd },
+      under3_5: { won: under3_5Won, odd: under3_5ReferenceOdd },
+      btts: { won: bttsWon, odd: bttsReferenceOdd },
+      bttns: { won: bttnsWon, odd: bttnsReferenceOdd },
+    };
+    for (const variation of topPickSignalStrategies) {
+      const outcome = outcomesByMarket[variation.market];
+      record(
+        variation.id,
+        matchesTopPickSignalStrategy(snapshot, variation),
+        outcome.won,
+        outcome.odd,
       );
     }
     for (const variation of leagueRateStrategyVariations.filter(

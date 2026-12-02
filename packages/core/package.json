@@ -62,6 +62,9 @@
     "./botdDay": {
       "types": "./src/types/botdDay.ts"
     },
+    "./botdPerformanceDay": {
+      "types": "./src/types/botdPerformanceDay.ts"
+    },
     "./strategies": {
       "types": "./src/strategies/index.ts",
       "default": "./src/strategies/index.ts"

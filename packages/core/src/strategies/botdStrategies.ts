@@ -13,6 +13,7 @@ import { matchesUnder3_5StrategyVariation, under3_5StrategyVariations } from './
 import { matchesUnder1_5StrategyVariation, under1_5StrategyVariations } from './under1_5Strategies.js';
 import { matchesOver0_5StrategyVariation, over0_5StrategyVariations } from './over0_5Strategies.js';
 import { matchesTeamFilterVariation, teamFilterVariations } from './strategies.js';
+import { matchesTopPickSignalStrategy, topPickSignalStrategies } from "./topPickSignalStrategies.js";
 
 export type BotdMarket = 'over2_5' | 'over3_5' | 'under3_5' | 'under2_5' | 'over1_5' | 'under1_5' | 'over0_5' | 'btts' | 'bttns';
 
@@ -71,6 +72,7 @@ export const botdStrategies: BotdStrategy[] = [
 	...over1_5StrategyVariations.map((strategy) => asBotdStrategy(strategy, 'over1_5')),
 	...overVenueFormStrategies.map((strategy) => asBotdStrategy(strategy, strategy.market)),
 	...underVenueFormStrategies.map((strategy) => asBotdStrategy(strategy, strategy.market)),
+	...topPickSignalStrategies.map((strategy) => asBotdStrategy(strategy, strategy.market)),
 	...bttsStrategyVariations
 		.filter((strategy) => strategy.sample === 'last5')
 		.map((strategy) => asBotdStrategy(strategy, 'btts')),
@@ -105,6 +107,8 @@ export function matchesBotdStrategy(snapshot: FixtureStatsSnapshot, league: Leag
 	if (overVenueForm) return matchesOverVenueFormStrategy(snapshot, overVenueForm);
 	const underVenueForm = underVenueFormStrategies.find((variation) => variation.id === strategy.id);
 	if (underVenueForm) return matchesUnderVenueFormStrategy(snapshot, underVenueForm);
+	const topPickSignal = topPickSignalStrategies.find((variation) => variation.id === strategy.id);
+	if (topPickSignal) return matchesTopPickSignalStrategy(snapshot, topPickSignal);
 	const btts = bttsStrategyVariations.find((variation) => variation.id === strategy.id);
 	if (btts) return matchesBttsStrategyVariation(snapshot, btts);
 	const bttns = bttnsStrategyVariations.find((variation) => variation.id === strategy.id);
