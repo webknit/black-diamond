@@ -3,7 +3,7 @@
 	type Bucket = { key: string; label: string };
 	type Line = { id: string; label: string; color: string; points: { key: string; value: number; x: number; y: number }[] };
 
-	let { series }: { series: Series[] } = $props();
+	let { series, periodLabel = 'All' }: { series: Series[]; periodLabel?: string } = $props();
 	let period = $state<'weeks' | 'months' | 'all'>('weeks');
 	const colors = ['#4f46e5', '#64748b', '#e11d48', '#d97706', '#047857', '#7c3aed'];
 
@@ -45,7 +45,7 @@
 
 <section class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div><h2 class="text-sm font-semibold text-slate-950">Cumulative BOTD profit and loss</h2><p class="mt-0.5 text-xs text-slate-500">£1 flat stake per settled recommendation · all recorded BOTD history</p></div>
+		<div><h2 class="text-sm font-semibold text-slate-950">Cumulative BOTD profit and loss</h2><p class="mt-0.5 text-xs text-slate-500">£1 flat stake per settled recommendation · {periodLabel.toLowerCase()} results</p></div>
 		<div class="inline-flex rounded-lg bg-slate-100 p-1" aria-label="Performance chart grouping">
 			{#each [['weeks', 'Weeks'], ['months', 'Months'], ['all', 'All time']] as option (option[0])}
 				<button type="button" class="rounded-md px-3 py-1.5 text-xs font-semibold" class:bg-white={period === option[0]} class:text-slate-950={period === option[0]} class:text-slate-600={period !== option[0]} aria-pressed={period === option[0]} onclick={() => (period = option[0] as typeof period)}>{option[1]}</button>

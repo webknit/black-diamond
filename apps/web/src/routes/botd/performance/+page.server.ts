@@ -1,6 +1,7 @@
 import { getBotdDays } from '@black-diamond/database/botdDays';
 import { getFixturesByIds } from '@black-diamond/database/fixtures';
 import { botdStrategies, getBettableMinimumOdds, getBotdMarketLabel, getBotdStrategyEvidenceScope, isBotdBaseStrategy, type BotdMarket } from '@black-diamond/core/strategies';
+import { getUkDateKey } from '@black-diamond/core/time';
 import { chooseFixtureCandidates, diversifyTopCandidates, getTierScore, type BotdCandidate } from '../../../lib/server/botdSelection.js';
 
 const completedStatuses = new Set(['FT', 'AET', 'PEN']);
@@ -15,6 +16,28 @@ const categories = [
 
 type Category = (typeof categories)[number];
 type Selection = BotdCandidate & { date: string };
+type Period = 'this-week' | 'last-week' | 'this-month' | 'all';
+
+const periods: Record<Period, { label: string }> = {
+	'this-week': { label: 'This week' },
+	'last-week': { label: 'Last week' },
+	'this-month': { label: 'This month' },
+	all: { label: 'All' }
+};
+
+function addDays(date: string, days: number) {
+	const result = new Date(`${date}T12:00:00.000Z`);
+	result.setUTCDate(result.getUTCDate() + days);
+	return result.toISOString().slice(0, 10);
+}
+
+function getPeriodBounds(period: Period, today: string) {
+	if (period === 'all') return null;
+	if (period === 'this-month') return { start: `${today.slice(0, 7)}-01`, end: today };
+	const monday = addDays(today, -((new Date(`${today}T12:00:00.000Z`).getUTCDay() + 6) % 7));
+	if (period === 'this-week') return { start: monday, end: today };
+	return { start: addDays(monday, -7), end: addDays(monday, -1) };
+}
 
 function didWin(market: BotdMarket, homeGoals: number, awayGoals: number) {
 	const goals = homeGoals + awayGoals;
@@ -54,13 +77,19 @@ function getCandidates(day: Awaited<ReturnType<typeof getBotdDays>>[number]) {
 	}));
 }
 
-export async function load() {
+export async function load({ url }: { url: URL }) {
+	const requestedPeriod = url.searchParams.get('period');
+	const selectedPeriod: Period = requestedPeriod && requestedPeriod in periods ? requestedPeriod as Period : 'all';
+	const bounds = getPeriodBounds(selectedPeriod, getUkDateKey(new Date()));
 	const botdDays = await getBotdDays();
+	const filteredBotdDays = bounds
+		? botdDays.filter((day) => day.fixtureDate >= bounds.start && day.fixtureDate <= bounds.end)
+		: botdDays;
 	const selectionsByCategory = new Map<Category['id'], Selection[]>();
 
 	for (const category of categories) {
 		const selectionsByKey = new Map<string, Selection>();
-		for (const day of botdDays) {
+		for (const day of filteredBotdDays) {
 			for (const selection of selectRecommendations(getCandidates(day), category.id)) {
 				// Cached BotD days can retain a rescheduled fixture. The latest slate wins,
 				// while confidence-band analysis retains distinct strategy markets per fixture.
@@ -151,5 +180,11 @@ export async function load() {
 		return { id: category.id, label: category.label, points: [...dailyProfitLoss.entries()].map(([date, profitLoss]) => ({ date, profitLoss: Number(profitLoss.toFixed(2)) })).sort((left, right) => left.date.localeCompare(right.date)) };
 	});
 
-	return { availableDays: botdDays.length, performance, performanceSeries };
+	return {
+		availableDays: filteredBotdDays.length,
+		selectedPeriod,
+		selectedPeriodLabel: periods[selectedPeriod].label,
+		performance,
+		performanceSeries
+	};
 }

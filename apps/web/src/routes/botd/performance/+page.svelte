@@ -18,7 +18,14 @@
 			<p class="mt-2 max-w-3xl text-sm text-slate-600">Compare Top Picks with every confidence band. Each card uses flat £1 stakes and settled fixtures only.</p>
 		</header>
 
-		<p class="mb-4 text-xs text-slate-500">All-time results across {data.availableDays} stored BOTD day{data.availableDays === 1 ? '' : 's'}.</p>
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+			<p class="text-xs text-slate-500">{data.selectedPeriodLabel} results across {data.availableDays} stored BOTD day{data.availableDays === 1 ? '' : 's'}.</p>
+			<nav class="inline-flex rounded-lg bg-slate-200 p-1" aria-label="BOTD performance period">
+				{#each [['this-week', 'This week'], ['last-week', 'Last week'], ['this-month', 'This month'], ['all', 'All']] as period (period[0])}
+					<a href={period[0] === 'all' ? '/botd/performance' : `/botd/performance?period=${period[0]}`} class="rounded-md px-3 py-1.5 text-xs font-semibold" class:bg-white={data.selectedPeriod === period[0]} class:text-slate-950={data.selectedPeriod === period[0]} class:text-slate-600={data.selectedPeriod !== period[0]} aria-current={data.selectedPeriod === period[0] ? 'page' : undefined}>{period[1]}</a>
+				{/each}
+			</nav>
+		</div>
 
 		<section class="mt-4 grid gap-4 lg:grid-cols-3" aria-label="BOTD performance by recommendation set">
 			{#each data.performance as category (category.id)}
@@ -39,7 +46,7 @@
 			{/each}
 		</section>
 
-		<BotdPerformanceChart series={data.performanceSeries} />
+		<BotdPerformanceChart series={data.performanceSeries} periodLabel={data.selectedPeriodLabel} />
 
 		<section class="mt-6 space-y-4" aria-label="BOTD performance by bet type">
 			<div><h2 class="text-lg font-semibold tracking-tight text-slate-950">Performance by bet type</h2><p class="mt-1 text-sm text-slate-600">Each recommendation set is broken down by market. The confidence bands are calculated independently.</p></div>
