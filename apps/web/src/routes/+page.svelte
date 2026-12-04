@@ -538,6 +538,7 @@
 						onSelectOdd={chooseOdd}
 						{watchlistedFixtureIds}
 						onToggleWatchlist={toggleWatchlist}
+						trendsByFixtureId={data.trendsByFixtureId}
 					/>
 					{#if filterResultIsCurrent && filteredFixtures.length < data.totalFixtureCount}
 						<div class="mt-5 text-center">

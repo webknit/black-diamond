@@ -10,7 +10,7 @@
 	let {
 		fixture,
 		placedSelectionKeys = [],
-		onSelectOdd, isWatchlisted = false, onToggleWatchlist, recommendedMarket, recommendation
+		onSelectOdd, isWatchlisted = false, onToggleWatchlist, recommendedMarket, recommendation, trendEvidence = []
 	}: {
 		fixture: FixtureCardData;
 		placedSelectionKeys?: string[];
@@ -19,6 +19,7 @@
 		onToggleWatchlist?: (fixtureId: number) => void;
 		recommendedMarket?: string | null;
 		recommendation?: { tier: 'emerging' | 'lowConfidence' | 'eligible' | 'strong' | 'highConfidence'; market: string; marketLabel: string; strategyTitle: string; leaguePerformance: { bets: number; wins: number; losses: number; profit: number } };
+		trendEvidence?: { team: 'home' | 'away'; label: string; evidence: string }[];
 	} = $props();
 
 	const ukTimeZone = 'Europe/London';
@@ -116,6 +117,16 @@
 				{#if getRecommendationResult() === 'lost'}<span class="shrink-0 rounded-full bg-rose-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">Lost</span>{/if}
 			</div>
 			<p class="mt-0.5">{recommendation.leaguePerformance.bets} bets <span class="mx-1 opacity-40">·</span>{recommendation.leaguePerformance.wins} / {recommendation.leaguePerformance.losses} <span class="mx-1 opacity-40">·</span><span class="font-semibold">{recommendation.leaguePerformance.profit > 0 ? '+' : ''}£{recommendation.leaguePerformance.profit.toFixed(2)}</span><span class="mx-1 opacity-40">·</span>{((recommendation.leaguePerformance.profit / recommendation.leaguePerformance.bets) * 100).toFixed(1)}% ROI</p>
+		</div>
+	{/if}
+	{#if trendEvidence.length > 0}
+		<div class="border-b border-violet-100 bg-violet-50 px-4 py-2 text-[10px] text-violet-950">
+			<p class="font-bold uppercase tracking-wide">Trends</p>
+			<div class="mt-1 space-y-1">
+				{#each trendEvidence as trend}
+					<p><span class="font-semibold">{trend.team === 'home' ? fixture.homeTeamName : fixture.awayTeamName}</span><span class="mx-1 opacity-40">·</span>{trend.label}<span class="mx-1 opacity-40">·</span><span class="text-violet-700">{trend.evidence}</span></p>
+				{/each}
+			</div>
 		</div>
 	{/if}
 	<header class="flex items-center gap-3 border-b border-slate-100 px-4 py-2.5">

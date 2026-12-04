@@ -1,8 +1,10 @@
 import { getBotdDay } from '@black-diamond/database/botdDays';
+import { getFixturesByIds } from '@black-diamond/database/fixtures';
 import { botdStrategies, getBettableMinimumOdds, getBotdMarketLabel, getBotdStrategyEvidenceScope, isBotdBaseStrategy, type BotdMarket } from '@black-diamond/core/strategies';
 import { getUkDateKey } from '@black-diamond/core/time';
 import { actions, load as loadFixtures } from '../+page.server.js';
 import { chooseFixtureCandidates, diversifyTopCandidates, getTierScore, type BotdCandidate } from '../../lib/server/botdSelection.js';
+import { getFixtureTrends } from '#lib/server/trends.js';
 
 export { actions };
 
@@ -89,6 +91,12 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 		fixtureCount: fixtureIds.length
 	});
 	const fixtureById = new Map(fixturePage.fixtures.map((fixture) => [fixture.id, fixture]));
+	const trendFixtures = await getFixturesByIds(fixtureIds);
+	const trendsByFixtureId = Object.fromEntries(
+		(await Promise.all(trendFixtures.map(getFixtureTrends)))
+			.filter((fixture) => fixture.trends.length > 0)
+			.map((fixture) => [fixture.id, fixture.trends])
+	);
 	const settledRecommendations = displayedRecommendations.flatMap(({ fixtureId, recommendation }) => {
 		const fixture = fixtureById.get(fixtureId);
 		const score = fixture?.fullTimeScore;
@@ -120,6 +128,7 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 		markets,
 		recommendedMarket: null,
 		recommendationByFixtureId,
+		trendsByFixtureId,
 		hypotheticalSummary
 	};
 }

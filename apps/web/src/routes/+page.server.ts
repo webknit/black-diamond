@@ -10,6 +10,7 @@ import { getLeaguesByIds } from '@black-diamond/database/leagues';
 import { selectedLeagues } from '@black-diamond/core/selectedLeagues';
 import { placeBetAction } from '#lib/server/bets/placeBetAction.js';
 import { getUkDateKey } from '#lib/utils/time/getUkDateKey.js';
+import { getFixtureTrends } from '#lib/server/trends.js';
 
 const ukTimeZone = 'Europe/London';
 const fixturePageSize = 10;
@@ -207,6 +208,12 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 			left.selections[0].timestamp - right.selections[0].timestamp ||
 			left.id.localeCompare(right.id)
 	);
+	const trendFixtures = await getFixturesByIds(fixturesForPage.map((fixture) => fixture.fixture.id));
+	const trendsByFixtureId = Object.fromEntries(
+		(await Promise.all(trendFixtures.map(getFixtureTrends)))
+			.filter((fixture) => fixture.trends.length > 0)
+			.map((fixture) => [fixture.id, fixture.trends])
+	);
 
 	return {
 		date: selectedDate,
@@ -219,6 +226,7 @@ export async function load({ url, locals }: { url: URL; locals: App.Locals }) {
 		leagues,
 		placedBetSelectionKeys,
 		watchlistedFixtureIds,
+		trendsByFixtureId,
 		todaysBets,
 		fixtures: fixturesForPage.map((fixture) => {
 			const stats = statsByFixtureId.get(fixture.fixture.id);

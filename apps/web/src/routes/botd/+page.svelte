@@ -130,6 +130,7 @@
 			onSelectOdd={chooseOdd}
 			{watchlistedFixtureIds}
 			recommendationByFixtureId={data.recommendationByFixtureId}
+			trendsByFixtureId={data.trendsByFixtureId}
 			onToggleWatchlist={data.account ? toggleWatchlist : undefined}
 		/>
 	</div>
