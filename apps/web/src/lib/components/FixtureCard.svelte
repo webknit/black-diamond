@@ -120,11 +120,16 @@
 		</div>
 	{/if}
 	{#if trendEvidence.length > 0}
-		<div class="border-b border-violet-100 bg-violet-50 px-4 py-2 text-[10px] text-violet-950">
-			<p class="font-bold uppercase tracking-wide">Trends</p>
-			<div class="mt-1 space-y-1">
+		<div class="border-b border-violet-100 bg-violet-50 px-3 py-1.5 text-[9px] text-violet-950">
+			<div class="flex flex-wrap items-center gap-1" aria-label="Fixture trends">
+				<span class="mr-0.5 font-bold uppercase tracking-wide text-violet-700">Trends</span>
 				{#each trendEvidence as trend}
-					<p><span class="font-semibold">{trend.team === 'home' ? fixture.homeTeamName : fixture.awayTeamName}</span><span class="mx-1 opacity-40">·</span>{trend.label}<span class="mx-1 opacity-40">·</span><span class="text-violet-700">{trend.evidence}</span></p>
+					<span
+						class="max-w-full break-words rounded bg-violet-100 px-1.5 py-0.5 font-medium text-violet-900"
+						title={`${trend.team === 'home' ? fixture.homeTeamName : fixture.awayTeamName}: ${trend.label} (${trend.evidence})`}
+					>
+						<span class="font-bold">{trend.team === 'home' ? fixture.homeTeamName : fixture.awayTeamName}:</span> {trend.label}
+					</span>
 				{/each}
 			</div>
 		</div>

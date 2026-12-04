@@ -38,6 +38,15 @@ function leadingRun(fixtures: Fixture[], teamId: number, predicate: (result: 'W'
 	return length;
 }
 
+function leadingFixtureRun(fixtures: Fixture[], predicate: (fixture: Fixture & { goals: { home: number; away: number } }) => boolean) {
+	let length = 0;
+	for (const fixture of fixtures) {
+		if (!hasScore(fixture) || !predicate(fixture)) break;
+		length += 1;
+	}
+	return length;
+}
+
 function scoreEvidence(fixtures: Fixture[]) {
 	return fixtures
 		.filter(hasScore)
@@ -52,36 +61,55 @@ function resultEvidence(fixtures: Fixture[], teamId: number) {
 function evaluateTeam(
 	team: TeamSide,
 	teamId: number,
-	overall: Fixture[],
-	venue: Fixture[],
+	fixtures: Fixture[],
+	scopeLabel = '',
 ): FixtureTrend[] {
-	const completedOverall = overall.filter(hasScore);
-	const lastThree = completedOverall.slice(0, 3);
-	const lastFive = completedOverall.slice(0, 5);
+	const completedFixtures = fixtures.filter(hasScore);
 	const trends: FixtureTrend[] = [];
 	const add = (label: string, evidence: string) => trends.push({ team, label, evidence });
+	const scope = scopeLabel ? ` ${scopeLabel}` : '';
 
-	if (lastThree.length === 3 && lastThree.every((fixture) => fixture.goals.home + fixture.goals.away > 2.5)) add('Over 2.5 goals in last 3', scoreEvidence(lastThree));
-	if (lastFive.length === 5 && lastFive.every((fixture) => fixture.goals.home + fixture.goals.away > 2.5)) add('Over 2.5 goals in last 5', scoreEvidence(lastFive));
-	if (lastThree.length === 3 && lastThree.every((fixture) => fixture.goals.home + fixture.goals.away < 2.5)) add('Under 2.5 goals in last 3', scoreEvidence(lastThree));
-	if (lastThree.length === 3 && lastThree.every((fixture) => fixture.goals.home > 0 && fixture.goals.away > 0)) add('BTTS in last 3', scoreEvidence(lastThree));
-	if (lastThree.length === 3 && lastThree.every((fixture) => fixture.goals.home === 0 || fixture.goals.away === 0)) add('BTTS No in last 3', scoreEvidence(lastThree));
+	const over25Run = leadingFixtureRun(completedFixtures, (fixture) => fixture.goals.home + fixture.goals.away > 2.5);
+	if (over25Run >= 3) add(`Over 2.5 goals in last ${over25Run}${scope}`, scoreEvidence(completedFixtures.slice(0, over25Run)));
 
-	const losingRun = leadingRun(completedOverall, teamId, (result) => result === 'L');
-	if (losingRun >= 3) add(`Losing streak: ${losingRun}`, resultEvidence(completedOverall.slice(0, losingRun), teamId));
+	const under25Run = leadingFixtureRun(completedFixtures, (fixture) => fixture.goals.home + fixture.goals.away < 2.5);
+	if (under25Run >= 3) add(`Under 2.5 goals in last ${under25Run}${scope}`, scoreEvidence(completedFixtures.slice(0, under25Run)));
 
-	const unbeatenRun = leadingRun(completedOverall, teamId, (result) => result !== 'L');
-	if (unbeatenRun >= 5) add(`Unbeaten in ${unbeatenRun}`, resultEvidence(completedOverall.slice(0, unbeatenRun), teamId));
+	const bttsRun = leadingFixtureRun(completedFixtures, (fixture) => fixture.goals.home > 0 && fixture.goals.away > 0);
+	if (bttsRun >= 3) add(`BTTS in last ${bttsRun}${scope}`, scoreEvidence(completedFixtures.slice(0, bttsRun)));
 
-	const winlessRun = leadingRun(completedOverall, teamId, (result) => result !== 'W');
-	if (winlessRun >= 5) add(`Winless in ${winlessRun}`, resultEvidence(completedOverall.slice(0, winlessRun), teamId));
+	const bttsNoRun = leadingFixtureRun(completedFixtures, (fixture) => fixture.goals.home === 0 || fixture.goals.away === 0);
+	if (bttsNoRun >= 3) add(`BTTS No in last ${bttsNoRun}${scope}`, scoreEvidence(completedFixtures.slice(0, bttsNoRun)));
 
-	const venueUnbeatenRun = leadingRun(venue, teamId, (result) => result !== 'L');
-	if (venueUnbeatenRun >= 5) add(`Unbeaten in ${team} ${venueUnbeatenRun}`, resultEvidence(venue.slice(0, venueUnbeatenRun), teamId));
+	const losingRun = leadingRun(completedFixtures, teamId, (result) => result === 'L');
+	if (losingRun >= 3) add(`Lost in last ${losingRun}${scope}`, resultEvidence(completedFixtures.slice(0, losingRun), teamId));
 
-	if (lastThree.length === 3 && lastThree.every((fixture) => (fixture.teams.home.id === teamId ? fixture.goals.home : fixture.goals.away) === 0)) add('Failed to score in last 3', scoreEvidence(lastThree));
-	if (lastThree.length === 3 && lastThree.every((fixture) => (fixture.teams.home.id === teamId ? fixture.goals.home : fixture.goals.away) > 0)) add('Scored in last 3', scoreEvidence(lastThree));
-	if (lastThree.length === 3 && lastThree.every((fixture) => (fixture.teams.home.id === teamId ? fixture.goals.away : fixture.goals.home) === 0)) add('Clean sheets in last 3', scoreEvidence(lastThree));
+	const winningRun = leadingRun(completedFixtures, teamId, (result) => result === 'W');
+	if (winningRun >= 3) add(`Won in last ${winningRun}${scope}`, resultEvidence(completedFixtures.slice(0, winningRun), teamId));
+
+	const drawRun = leadingRun(completedFixtures, teamId, (result) => result === 'D');
+	if (drawRun >= 3) add(`Drawn in last ${drawRun}${scope}`, resultEvidence(completedFixtures.slice(0, drawRun), teamId));
+
+	const unbeatenRun = leadingRun(completedFixtures, teamId, (result) => result !== 'L');
+	if (unbeatenRun >= 5) add(`Unbeaten in last ${unbeatenRun}${scope}`, resultEvidence(completedFixtures.slice(0, unbeatenRun), teamId));
+
+	const winlessRun = leadingRun(completedFixtures, teamId, (result) => result !== 'W');
+	if (winlessRun >= 5) add(`Winless in last ${winlessRun}${scope}`, resultEvidence(completedFixtures.slice(0, winlessRun), teamId));
+
+	const failedToScoreRun = leadingFixtureRun(completedFixtures, (fixture) =>
+		(fixture.teams.home.id === teamId ? fixture.goals.home : fixture.goals.away) === 0
+	);
+	if (failedToScoreRun >= 3) add(`Failed to score in last ${failedToScoreRun}${scope}`, scoreEvidence(completedFixtures.slice(0, failedToScoreRun)));
+
+	const scoringRun = leadingFixtureRun(completedFixtures, (fixture) =>
+		(fixture.teams.home.id === teamId ? fixture.goals.home : fixture.goals.away) > 0
+	);
+	if (scoringRun >= 3) add(`Scored in last ${scoringRun}${scope}`, scoreEvidence(completedFixtures.slice(0, scoringRun)));
+
+	const cleanSheetRun = leadingFixtureRun(completedFixtures, (fixture) =>
+		(fixture.teams.home.id === teamId ? fixture.goals.away : fixture.goals.home) === 0
+	);
+	if (cleanSheetRun >= 3) add(`Clean sheets in last ${cleanSheetRun}${scope}`, scoreEvidence(completedFixtures.slice(0, cleanSheetRun)));
 
 	return trends;
 }
@@ -101,8 +129,10 @@ export async function getFixtureTrends(fixture: Fixture): Promise<FixtureWithTre
 		homeTeamName: fixture.teams.home.name,
 		awayTeamName: fixture.teams.away.name,
 		trends: [
-			...evaluateTeam('home', fixture.teams.home.id, homeOverall, homeVenue),
-			...evaluateTeam('away', fixture.teams.away.id, awayOverall, awayVenue)
+			...evaluateTeam('home', fixture.teams.home.id, homeVenue, 'H'),
+			...evaluateTeam('away', fixture.teams.away.id, awayVenue, 'A'),
+			...evaluateTeam('home', fixture.teams.home.id, homeOverall),
+			...evaluateTeam('away', fixture.teams.away.id, awayOverall)
 		]
 	};
 }
